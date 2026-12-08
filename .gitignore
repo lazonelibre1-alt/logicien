@@ -1,0 +1,8 @@
+.env
+pylib/
+journaux/
+etat.json
+etat.tmp
+.maj_version
+*.maj-tmp
+__pycache__/

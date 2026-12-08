@@ -1,0 +1,361 @@
+{
+  "_lisezmoi": "Catalogue des procédés rhétoriques. Chaque entrée : id (sans accent, utilisé par !procede <id>), alias, nom, définition, marqueurs (expressions régulières sur texte en minuscules SANS accents), questions critiques, source. Le bot relit ce fichier à chaque démarrage.",
+  "procedes": [
+    {
+      "id": "autorite",
+      "alias": [
+        "argument-d-autorite",
+        "ad-verecundiam",
+        "expert"
+      ],
+      "nom": "Appel à l'autorité",
+      "definition": "une thèse est tenue pour vraie parce qu'une personne réputée l'affirme.",
+      "marqueurs": [
+        "\\b(un|des|les) (expert|experts|specialiste|specialistes|scientifique|scientifiques|medecin|medecins|professeur|docteur)s? (dit|disent|l'a dit|affirme|affirment|explique|expliquent)\\b",
+        "\\bprix nobel\\b",
+        "\\b(c'est|comme l'a) dit [a-z]+\\b",
+        "\\b(meme|si) [a-z]+ (le dit|l'a dit|le pense)\\b",
+        "\\bil est (docteur|medecin|professeur|expert)\\b"
+      ],
+      "questions": [
+        "La personne citée est-elle compétente dans ce domaine précis ?",
+        "Est-elle citée fidèlement, avec la source ?",
+        "Les autres spécialistes du domaine sont-ils d'accord ?",
+        "L'affirmation repose-t-elle sur des éléments vérifiables, au-delà du prestige de l'auteur ?"
+      ],
+      "source": "D. Walton, C. Reed, F. Macagno, Argumentation Schemes, 2008 (argument from expert opinion)."
+    },
+    {
+      "id": "popularite",
+      "alias": [
+        "ad-populum",
+        "majorite",
+        "tout-le-monde"
+      ],
+      "nom": "Appel à la popularité",
+      "definition": "une thèse est tenue pour vraie parce que beaucoup de gens l'admettent.",
+      "marqueurs": [
+        "\\btout le monde (sait|le sait|pense|dit|est d'accord)\\b",
+        "\\bla majorite (des gens |des francais |)(pense|pensent|croit|croient|est d'accord)\\b",
+        "\\bpersonne ne (croit|pense|dit) (ca|cela|plus)\\b",
+        "\\bc'est (bien |)connu\\b",
+        "\\bles gens savent bien\\b",
+        "\\bdes millions de (gens|personnes) ne peuvent pas\\b"
+      ],
+      "questions": [
+        "Le nombre de partisans dit-il quelque chose de la vérité de la thèse, ou seulement de sa diffusion ?",
+        "Sur quels éléments ces nombreuses personnes fondent-elles leur avis ?",
+        "Le chiffre invoqué est-il établi (sondage, source) ?"
+      ],
+      "source": "D. Walton, C. Reed, F. Macagno, Argumentation Schemes, 2008 (argument from popular opinion)."
+    },
+    {
+      "id": "ad-hominem",
+      "alias": [
+        "attaque-personnelle",
+        "hominem"
+      ],
+      "nom": "Attaque contre la personne (ad hominem)",
+      "definition": "on récuse une thèse en disqualifiant celui qui la soutient, non par des raisons portant sur la thèse.",
+      "marqueurs": [
+        "\\b(t'es|tu es|t'est|vous etes) ((un|une|qu'un|qu'une|vraiment|bien|trop|juste|encore|completement|totalement|gros|grosse|sale|pauvre) ){0,3}(con|conne|idiot|idiote|debile|abruti|imbecile|cretin|stupide|ignorant|inculte|naif|facho|gauchiste|bobo|troll|complotiste|mytho|clown|guignol|bouffon)\\b",
+        "\\bvenant de (toi|vous|lui|quelqu'un comme)\\b",
+        "\\btu dis (ca|cela) parce que (tu|t')\\b",
+        "\\bavec ton (niveau|bac|qi)\\b",
+        "\\bretourne a l'ecole\\b"
+      ],
+      "questions": [
+        "Le trait reproché à la personne a-t-il un rapport avec la vérité de ce qu'elle affirme ?",
+        "Si une autre personne soutenait la même thèse, quelle objection resterait ?",
+        "La critique de la personne est-elle établie, ou supposée ?"
+      ],
+      "source": "D. Walton, Ad Hominem Arguments, University of Alabama Press, 1998."
+    },
+    {
+      "id": "tu-quoque",
+      "alias": [
+        "toi-aussi",
+        "hypocrisie"
+      ],
+      "nom": "« Toi aussi » (tu quoque)",
+      "definition": "on récuse une critique en reprochant à son auteur de ne pas l'appliquer lui-même.",
+      "marqueurs": [
+        "\\bet toi,? alors\\b",
+        "\\btoi aussi tu\\b",
+        "\\btu fais (pareil|la meme chose|pire)\\b",
+        "\\bc'est l'hopital qui se fout de la charite\\b",
+        "\\bc'est (toi|vous) qui dis(ez)? ca\\b",
+        "\\bbalaye devant ta porte\\b"
+      ],
+      "questions": [
+        "L'incohérence supposée de l'auteur rend-elle sa critique fausse ?",
+        "La critique reste-t-elle valable si l'on fait abstraction de son auteur ?"
+      ],
+      "source": "D. Walton, Ad Hominem Arguments, 1998 (circumstantial ad hominem)."
+    },
+    {
+      "id": "detournement",
+      "alias": [
+        "whataboutisme",
+        "whataboutism",
+        "et-les-autres"
+      ],
+      "nom": "Détournement vers un autre cas (« et les autres, alors ? »)",
+      "definition": "on répond à une critique en pointant un autre cas, sans traiter celui qui est posé.",
+      "marqueurs": [
+        "\\bet (les|la|le|l'|ces|ceux)\\b[^.?!\\n]{0,60}\\balors\\s*\\?",
+        "\\bpourquoi (tu|vous|on) (ne )?(parles?|parlez|dis|dites) (pas|jamais|rien) (de|des|du|sur)\\b",
+        "\\bet pendant ce temps\\b",
+        "\\bon (ne )?parle (pas|jamais) de\\b",
+        "\\bc'est (bien |)pire (en|chez|a|ailleurs)\\b"
+      ],
+      "questions": [
+        "L'autre cas, même avéré, change-t-il la réponse sur le cas initial ?",
+        "Les deux cas peuvent-ils être jugés séparément, chacun pour lui-même ?"
+      ],
+      "source": "C. L. Hamblin, Fallacies, Methuen, 1970 (ignoratio elenchi)."
+    },
+    {
+      "id": "homme-de-paille",
+      "alias": [
+        "epouvantail",
+        "caricature",
+        "straw-man"
+      ],
+      "nom": "Homme de paille",
+      "definition": "on réfute une version déformée, simplifiée ou exagérée de la thèse adverse.",
+      "marqueurs": [
+        "\\bdonc (tu|vous) (dis|dites|veux|voulez|penses|pensez|es en train de dire)\\b",
+        "\\bsi je (te |vous |)comprends bien,? (tu|vous)\\b",
+        "\\ben gros,? (tu|vous) (dis|dites|veux|voulez|penses)\\b",
+        "\\b(tu|vous) (veux|voulez) (donc|en fait|juste) (que|qu')\\b",
+        "\\bselon toi,? (il faudrait|on devrait)\\b"
+      ],
+      "questions": [
+        "L'auteur reconnaît-il la reformulation comme fidèle ? Demandez-le-lui.",
+        "La reformulation durcit-elle la thèse (« tous », « toujours », « interdire ») ?",
+        "L'objection porte-t-elle encore sur la thèse telle qu'elle a été écrite ?"
+      ],
+      "source": "D. Walton, « The straw man fallacy », in Logic and Argumentation, North-Holland, 1996."
+    },
+    {
+      "id": "pente-glissante",
+      "alias": [
+        "pente",
+        "slippery-slope",
+        "engrenage"
+      ],
+      "nom": "Pente glissante",
+      "definition": "on rejette une mesure en annonçant qu'elle entraînera, de proche en proche, une conséquence extrême.",
+      "marqueurs": [
+        "\\bet (apres|ensuite|bientot|demain),? (ce sera|on va|on pourra|ils vont)\\b",
+        "\\bla porte ouverte a\\b",
+        "\\bca commence (comme ca|par)\\b",
+        "\\bdemain (ce sera|on|ils)\\b",
+        "\\bon sait (tres bien |)ou (ca|cela) (mene|va mener|finit)\\b",
+        "\\bjusqu'ou (ca|cela|on) (va|ira)\\b",
+        "\\bpremier pas vers\\b"
+      ],
+      "questions": [
+        "Chaque étape de l'enchaînement annoncé est-elle probable, et pourquoi ?",
+        "Qu'est-ce qui empêcherait de s'arrêter en chemin ?",
+        "Existe-t-il des précédents où l'enchaînement ne s'est pas produit ?"
+      ],
+      "source": "D. Walton, Slippery Slope Arguments, Clarendon Press, 1992."
+    },
+    {
+      "id": "nature",
+      "alias": [
+        "appel-a-la-nature",
+        "naturel"
+      ],
+      "nom": "Appel à la nature",
+      "definition": "on tient une chose pour bonne parce qu'elle est naturelle, ou mauvaise parce qu'elle ne l'est pas.",
+      "marqueurs": [
+        "\\bcontre[- ]nature\\b",
+        "\\bc'est (pas |)naturel\\b",
+        "\\bc'est (la|dans la) nature\\b",
+        "\\bla nature (a voulu|est bien faite|veut)\\b",
+        "\\b(100 ?%|tout) naturel\\b",
+        "\\bpas naturel\\b"
+      ],
+      "questions": [
+        "Que signifie précisément « naturel » ici ?",
+        "Le fait qu'une chose soit naturelle suffit-il à la rendre bonne (les poisons le sont aussi) ?",
+        "Quelle prémisse relie le fait naturel au jugement de valeur ?"
+      ],
+      "source": "G. E. Moore, Principia Ethica, 1903 (sophisme naturaliste) ; D. Hume, Traité de la nature humaine, III, 1, 1."
+    },
+    {
+      "id": "tradition",
+      "alias": [
+        "appel-a-la-tradition",
+        "toujours-fait"
+      ],
+      "nom": "Appel à la tradition",
+      "definition": "une pratique est jugée bonne parce qu'elle est ancienne ou habituelle.",
+      "marqueurs": [
+        "\\bon a toujours fait (comme ca|ainsi)\\b",
+        "\\bdepuis (toujours|la nuit des temps|des siecles)\\b",
+        "\\bnos (ancetres|anciens|grands[- ]parents)\\b",
+        "\\bc'est (notre|la) tradition\\b",
+        "\\bca a toujours (ete|marche)\\b"
+      ],
+      "questions": [
+        "L'ancienneté d'une pratique prouve-t-elle qu'elle est bonne ou vraie ?",
+        "Les raisons qui la justifiaient à l'origine valent-elles encore ?"
+      ],
+      "source": "C. L. Hamblin, Fallacies, 1970 ; D. Walton, C. Reed, F. Macagno, Argumentation Schemes, 2008."
+    },
+    {
+      "id": "ignorance",
+      "alias": [
+        "ad-ignorantiam",
+        "charge-de-la-preuve",
+        "preuve"
+      ],
+      "nom": "Appel à l'ignorance / renversement de la charge de la preuve",
+      "definition": "une thèse est tenue pour vraie parce que son contraire n'a pas été prouvé, ou l'on exige de l'autre qu'il prouve une négation.",
+      "marqueurs": [
+        "\\b(personne|on) n'a (jamais |)(prouve|demontre) (que|le contraire)\\b",
+        "\\brien ne prouve (que|le contraire)\\b",
+        "\\bprouve[- ](moi|nous) (que|le contraire)\\b",
+        "\\btant que (tu|vous|personne|on) (n'as?|n'avez|n'a) pas prouve\\b",
+        "\\bil n'y a aucune preuve que (ce n'est|c'est) pas\\b"
+      ],
+      "questions": [
+        "Qui a avancé la thèse en premier ? C'est à lui d'en apporter les raisons.",
+        "L'absence de preuve contraire vient-elle d'une recherche sérieuse, ou d'une absence de recherche ?"
+      ],
+      "source": "D. Walton, Arguments from Ignorance, Penn State University Press, 1996."
+    },
+    {
+      "id": "post-hoc",
+      "alias": [
+        "cause",
+        "correlation",
+        "post-hoc-ergo-propter-hoc"
+      ],
+      "nom": "Cause douteuse (post hoc, corrélation)",
+      "definition": "on conclut à une causalité à partir d'une succession dans le temps ou d'une simple corrélation.",
+      "marqueurs": [
+        "\\bdepuis que\\b[^.?!\\n]{3,80}\\b(c'est|ca|il y a|on a|tout|explose|augmente|baisse|diminue|chute|grimpe|flambe|s'effondre)\\b",
+        "\\bcomme par hasard\\b",
+        "\\bapres (le|la|les|son|leur) [a-z]+,? (il|elle|ils|on) (a|ont|est|sont)\\b",
+        "\\bcorrelation\\b",
+        "\\bc'est (a cause|la faute) d"
+      ],
+      "questions": [
+        "La succession ou la corrélation pourrait-elle s'expliquer par un troisième facteur ?",
+        "La cause pourrait-elle aller dans l'autre sens ?",
+        "Le lien a-t-il été observé de façon répétée et contrôlée, ou sur un seul épisode ?"
+      ],
+      "source": "D. Walton, C. Reed, F. Macagno, Argumentation Schemes, 2008 (argument from correlation to cause)."
+    },
+    {
+      "id": "generalisation",
+      "alias": [
+        "generalisation-hative",
+        "induction-hative"
+      ],
+      "nom": "Généralisation hâtive",
+      "definition": "on tire une règle générale d'un petit nombre de cas, souvent personnels.",
+      "marqueurs": [
+        "\\b(tous|toutes) les memes\\b",
+        "\\bils sont tous\\b",
+        "\\bj'en connais (un|une|deux|plein)\\b[^.?!\\n]{0,80}\\b(donc|alors|la preuve)\\b",
+        "\\bla preuve,? (moi|mon|ma)\\b",
+        "\\bc'est toujours (pareil|la meme chose) avec\\b"
+      ],
+      "questions": [
+        "Combien de cas fondent la conclusion, et comment ont-ils été choisis ?",
+        "Ces cas sont-ils représentatifs de l'ensemble dont on parle ?",
+        "Des données plus larges existent-elles ?"
+      ],
+      "source": "A. Tversky, D. Kahneman, « Belief in the law of small numbers », Psychological Bulletin 76(2), 1971."
+    },
+    {
+      "id": "question-piege",
+      "alias": [
+        "question-complexe",
+        "plurium-interrogationum"
+      ],
+      "nom": "Question piège (question complexe)",
+      "definition": "une question présuppose ce qui est en débat, si bien que toute réponse directe l'accorde.",
+      "marqueurs": [
+        "\\b(as|avez)[- ](tu|vous) (arrete|cesse) de\\b",
+        "\\bpourquoi (tu|vous) (detestes?|detestez|hais|haissez|defends?|defendez|soutiens?|soutenez) (les|la|le)\\b",
+        "\\bdepuis quand (tu|vous) (es|etes)\\b",
+        "\\breponds par oui ou (par |)non\\b"
+      ],
+      "questions": [
+        "Quel présupposé la question contient-elle ?",
+        "Ce présupposé est-il établi, ou est-ce lui qui fait débat ?"
+      ],
+      "source": "Aristote, Réfutations sophistiques, 5 ; C. L. Hamblin, Fallacies, 1970."
+    },
+    {
+      "id": "petition-de-principe",
+      "alias": [
+        "cercle",
+        "raisonnement-circulaire",
+        "petition"
+      ],
+      "nom": "Pétition de principe",
+      "definition": "la conclusion est déjà contenue dans les prémisses : on suppose ce qu'il fallait prouver.",
+      "marqueurs": [
+        "\\bparce que c'est comme (ca|cela)\\b",
+        "\\bc'est (vrai|faux|comme ca) parce que c'est\\b",
+        "\\bc'est evident\\b",
+        "\\bpar principe\\b",
+        "\\bc'est (comme ca|ainsi),? point\\b"
+      ],
+      "questions": [
+        "Les raisons données sont-elles différentes de la conclusion, ou la reformulent-elles ?",
+        "Un adversaire de la thèse accepterait-il ces raisons ?"
+      ],
+      "source": "Aristote, Premiers Analytiques, II, 16 ; D. Walton, Begging the Question, Greenwood, 1991."
+    },
+    {
+      "id": "proces-d-intention",
+      "alias": [
+        "intention",
+        "motif-cache"
+      ],
+      "nom": "Procès d'intention",
+      "definition": "on récuse une thèse en prêtant à son auteur une intention cachée, au lieu d'examiner ses raisons.",
+      "marqueurs": [
+        "\\b(tu|vous) (veux|voulez|cherches?|cherchez) (juste|surtout|seulement) (a|que|qu')\\b",
+        "\\bce que (tu|vous) (veux|voulez|cherches?|cherchez) (vraiment|en fait|surtout)\\b",
+        "\\bon voit (bien |tres bien |)ou (tu|vous) (veux|voulez) en venir\\b",
+        "\\b(ton|votre) (vrai|veritable) (but|objectif|agenda)\\b",
+        "\\bagenda cache\\b"
+      ],
+      "questions": [
+        "L'intention prêtée est-elle établie, ou supposée ?",
+        "Les raisons avancées, prises en elles-mêmes, sont-elles bonnes ou mauvaises ?"
+      ],
+      "source": "D. Walton, Ad Hominem Arguments, 1998 (attaque des motifs)."
+    },
+    {
+      "id": "consequences",
+      "alias": [
+        "appel-aux-consequences",
+        "ad-consequentiam"
+      ],
+      "nom": "Appel aux conséquences",
+      "definition": "une thèse est jugée fausse parce que ses conséquences seraient fâcheuses, ou vraie parce qu'elles seraient heureuses.",
+      "marqueurs": [
+        "\\bsi c'etait vrai,? (ce serait|on serait|ca voudrait dire)\\b",
+        "\\b(ca|cela) ne peut pas etre vrai,? (sinon|car|parce que)\\b",
+        "\\bimagine si c'etait vrai\\b",
+        "\\bce serait (trop |)(horrible|terrible|grave) si\\b"
+      ],
+      "questions": [
+        "Les conséquences d'une thèse disent-elles si elle est vraie, ou seulement si elle est souhaitable ?",
+        "La discussion porte-t-elle sur ce qui est, ou sur ce qu'il faut faire ?"
+      ],
+      "source": "D. Walton, C. Reed, F. Macagno, Argumentation Schemes, 2008 (argument from consequences)."
+    }
+  ]
+}

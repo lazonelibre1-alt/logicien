@@ -1,0 +1,6 @@
+{"id": "N01", "textes": ["Interdire le voile, c'est comme interdire la croix."], "attendu": ["analogie:analogie"], "origine": "synthétique"}
+{"id": "N02", "textes": ["Soit on ferme les frontières, soit on accepte la submersion."], "attendu": ["dichotomie"], "origine": "synthétique"}
+{"id": "N03", "textes": ["Si t'es pas avec nous, t'es contre nous."], "attendu": ["dichotomie"], "origine": "synthétique"}
+{"id": "N04", "textes": ["Taxer les riches, ça reviendrait à punir la réussite."], "attendu": ["analogie:analogie"], "origine": "synthétique"}
+{"id": "N05", "textes": ["Je pense que la réforme est mal conçue."], "attendu": ["analogie:rien"], "origine": "synthétique : rien à relever"}
+{"id": "N06", "textes": ["Il n'y a que deux options : la guerre ou la soumission."], "attendu": ["dichotomie"], "origine": "synthétique"}

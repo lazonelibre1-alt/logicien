@@ -1,0 +1,9 @@
+Hébergement du logicien sur Infomaniak (site Node.js distinct de celui du magicien fougueux).
+- Commande de lancement : node lanceur.js   (commande de construction : vide)
+- lanceur.js installe les composants Python au premier démarrage (dossier pylib), lance bot.py et le relance s'il s'arrête.
+- Le fichier .env (jeton du bot) se trouve à côté de bot.py ; il est écrit par installer.sh et n'est jamais dans ce dépôt.
+- Mise à jour automatique : avec MAJ_DEPOT et MAJ_JETON dans .env, le lanceur compare toutes les 10 minutes les fichiers
+  du dépôt GitHub privé lazonelibre1-alt/logicien à ceux du serveur, télécharge ceux qui ont changé et redémarre le bot.
+  Jamais touchés : .env, pylib/, journaux/, etat.json. Une modification de lanceur.js ne prend effet qu'au prochain Run.
+- Journaux : console d'exécution d'Infomaniak, journaux/arrets.log, journaux/logicien.log,
+  journaux/interventions.csv (chaque analyse), journaux/retours.csv (réactions 👍 👎 🤔 et !erreur).

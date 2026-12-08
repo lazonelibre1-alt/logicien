@@ -1,0 +1,17 @@
+{"id": "P01", "textes": ["Tout le monde sait que c'est vrai."], "attendu": ["popularite"], "origine": "synthétique"}
+{"id": "P02", "textes": ["Donc tu veux qu'on ouvre les prisons, c'est ça ?"], "attendu": ["homme-de-paille"], "origine": "synthétique"}
+{"id": "P03", "textes": ["Aujourd'hui le mariage pour tous, et après ce sera quoi ? La porte ouverte à tout."], "attendu": ["pente-glissante"], "origine": "synthétique"}
+{"id": "P04", "textes": ["Personne n'a prouvé que ce n'était pas un complot."], "attendu": ["ignorance"], "origine": "synthétique"}
+{"id": "P05", "textes": ["C'est contre-nature, point."], "attendu": ["nature"], "origine": "synthétique"}
+{"id": "P06", "textes": ["On a toujours fait comme ça dans ma région."], "attendu": ["tradition"], "origine": "synthétique"}
+{"id": "P07", "textes": ["Venant de toi, ça ne m'étonne pas."], "attendu": ["ad-hominem"], "origine": "synthétique"}
+{"id": "P08", "textes": ["Depuis que la gauche est au pouvoir, la délinquance explose."], "attendu": ["post-hoc"], "origine": "synthétique"}
+{"id": "P09", "textes": ["As-tu arrêté de mentir à tes électeurs ?"], "attendu": ["question-piege"], "origine": "synthétique"}
+{"id": "P10", "textes": ["Ce que tu cherches vraiment, c'est à diviser les travailleurs."], "attendu": ["proces-d-intention"], "origine": "synthétique"}
+{"id": "P11", "textes": ["Je vais bien et toi ?"], "attendu": ["procede:rien"], "origine": "faux positif de calibrage : politesse"}
+{"id": "P12", "textes": ["Les chats sont mignons."], "attendu": ["procede:rien"], "origine": "synthétique"}
+{"id": "P13", "textes": ["Ils sont tous les mêmes, ces politiciens."], "attendu": ["generalisation"], "origine": "synthétique"}
+{"id": "P14", "textes": ["Un prix Nobel l'a dit, donc c'est vrai."], "attendu": ["autorite"], "origine": "synthétique"}
+{"id": "P15", "textes": ["Si c'était vrai, ce serait terrible pour nous tous, donc c'est faux."], "attendu": ["consequences"], "origine": "synthétique"}
+{"id": "P16", "textes": ["Parce que c'est comme ça."], "attendu": ["petition-de-principe"], "origine": "synthétique"}
+{"id": "P17", "textes": ["Et toi alors, tu fais pareil !"], "attendu": ["tu-quoque"], "origine": "synthétique"}

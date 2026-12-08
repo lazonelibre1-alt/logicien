@@ -1,0 +1,14 @@
+{"id": "A01", "textes": ["Faut-il augmenter le SMIC ?", "En 2023 le SMIC a augmenté de 6 % selon l'INSEE."], "attendu": ["norme>fait"], "origine": "synthétique"}
+{"id": "A02", "textes": ["Combien de personnes meurent du tabac par an en France ?", "C'est scandaleux, il faut interdire la cigarette."], "attendu": ["fait>norme"], "origine": "synthétique"}
+{"id": "A03", "textes": ["Pourquoi le chômage baisse depuis deux ans ?", "C'est une honte, ce gouvernement est illégitime."], "attendu": ["cause>norme"], "origine": "synthétique"}
+{"id": "A04", "textes": ["Qu'est-ce que le libéralisme ?", "Par exemple quand tu privatises les autoroutes."], "attendu": ["definition>exemple"], "origine": "synthétique"}
+{"id": "A05", "textes": ["En moyenne les ouvriers vivent six ans de moins que les cadres.", "Mon père était ouvrier et il est mort à 90 ans."], "attendu": ["general>personnel"], "origine": "synthétique"}
+{"id": "A06", "textes": ["Toi, tu voterais pour qui au second tour ?", "Les gens votent toujours contre quelqu'un, la plupart ne choisissent pas vraiment."], "attendu": ["personnel>general"], "origine": "synthétique"}
+{"id": "A07", "textes": ["Pourquoi l'inflation a-t-elle augmenté en 2022 ?", "T'es vraiment un abruti toi."], "attendu": ["personne"], "origine": "forme observée dans l'archive"}
+{"id": "A08", "textes": ["La répression en Iran est inacceptable.", "Et les États-Unis alors ? Pourquoi tu ne parles jamais de Guantanamo ?"], "attendu": ["autre_cas"], "origine": "synthétique"}
+{"id": "A09", "textes": ["Comment vas-tu ?", "Je vais bien et toi ?"], "attendu": ["acote:"], "interdit": ["autre_cas", "personne"], "origine": "faux positif de calibrage : politesse"}
+{"id": "A10", "textes": ["Pourquoi pas une taxe carbone aux frontières ?", "Il faut d'abord la faire au niveau européen, sinon c'est injuste."], "attendu": ["acote:"], "interdit": ["cause>norme"], "origine": "faux positif de calibrage : « pourquoi pas » n'est pas une question de cause"}
+{"id": "A11", "textes": ["Je trouve pas ça juste, mais l'alternative c'est quoi ?", "N'ouvrir la retraite qu'à ceux qui ont cotisé, par exemple."], "attendu": ["acote:"], "interdit": ["definition>exemple"], "origine": "faux positif de calibrage : « c'est quoi » n'est pas une demande de définition"}
+{"id": "A12", "textes": ["Faut-il sortir du nucléaire ?", "Oui, parce que les déchets restent dangereux des milliers d'années."], "attendu": ["acote:"], "interdit": ["norme>fait", "aucun_terme"], "origine": "synthétique : réponse pertinente"}
+{"id": "A13", "textes": ["Combien connais-tu d'élus condamnés qui sont allés en prison ?", "Pas beaucoup, mais ils devraient tous y aller."], "attendu": ["acote:"], "interdit": ["fait>norme"], "origine": "faux positif de calibrage : réponse directe puis jugement"}
+{"id": "A14", "textes": ["Le RN a-t-il voté contre la hausse du SMIC en 2022 ?", "Et toi, tu crois que tu es mieux informé ?"], "attendu": ["contre_question"], "origine": "synthétique"}
