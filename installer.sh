@@ -1,76 +1,77 @@
 #!/bin/sh
-# Installation du logicien DANS le site Node.js du magicien fougueux (Infomaniak n'autorise qu'un site Node.js).
-# Le logicien vit dans le sous-dossier « logicien » du site ; le lanceur du mage le démarre à part.
-# À lancer dans la Console SSH du site, en une seule ligne (remplacer le jeton Discord du logicien) :
-#   D=JETON_DISCORD_DU_LOGICIEN; J=$(grep '^MAJ_JETON=' $(dirname $(find ~ -maxdepth 6 -name mots_cles.json -not -path '*/logicien/*' | head -1))/.env | cut -d= -f2-); \
-#   curl -fsSL -H "Authorization: Bearer $J" -H "Accept: application/vnd.github.raw" \
-#     https://api.github.com/repos/lazonelibre1-alt/logicien/contents/installer.sh | sh -s "$J" "$D"
-# Effets : télécharge le logicien dans <site>/logicien, écrit son .env, met à jour le lanceur du mage s'il ne
-# sait pas encore démarrer les compagnons. Le bot, le .env, les journaux et le quiz du mage ne sont pas touchés.
-# Relancer la commande plus tard est sans danger (jeton Discord conservé si D est vide).
+# Installation en une ligne, dans la Console SSH du site Node.js d'Infomaniak (dépôts publics, aucun jeton GitHub) :
+#   curl -fsSL https://raw.githubusercontent.com/lazonelibre1-alt/logicien/main/installer.sh | sh -s "JETON_DISCORD_DU_LOGICIEN"
+# Effets :
+#   1. met le magicien fougueux à jour depuis son dépôt (anciens fichiers gardés dans sauvegarde-<date>/) ;
+#      jamais touchés : .env (jeton du mage), pylib, journaux, quiz_etat.json ;
+#   2. installe le logicien dans le sous-dossier logicien/ du site, avec son propre .env ;
+#   3. active la mise à jour automatique des deux bots (MAJ_DEPOT dans chaque .env).
+# Relancer la commande est sans danger ; sans jeton Discord, celui déjà présent est conservé.
 set -e
-JETON="$1"
-DISCORD="$2"
-DEPOT="${3:-lazonelibre1-alt/logicien}"
+DISCORD="$1"
+RACINE="${2:-$HOME}"
+ARCHIVES="${ARCHIVES_GITHUB:-https://github.com}"
 DEPOT_MAGE="lazonelibre1-alt/magicien-fougueux"
-RACINE="${4:-$HOME}"
-API="${MAJ_API:-https://api.github.com}"
+DEPOT_LOGICIEN="lazonelibre1-alt/logicien"
+command -v tar >/dev/null 2>&1 || { echo "ERREUR : la commande tar est absente du serveur."; exit 1; }
 
-# 1. Dossier du site du mage : lanceur.js + bot.py + mots_cles.json, hors sous-dossier logicien
-MAGES=$(find "$RACINE" -maxdepth 6 -name mots_cles.json -not -path '*/node_modules/*' -not -path '*/pylib/*' -not -path '*/logicien/*' 2>/dev/null | while read -r f; do
+# 0. Dossier du site du mage : lanceur.js + bot.py + mots_cles.json, hors sous-dossier logicien
+MAGES=$(find "$RACINE" -maxdepth 6 -name mots_cles.json -not -path '*/node_modules/*' -not -path '*/pylib/*' -not -path '*/logicien/*' -not -path '*/sauvegarde-*' 2>/dev/null | while read -r f; do
   d=$(dirname "$f"); [ -f "$d/bot.py" ] && [ -f "$d/lanceur.js" ] && echo "$d"; done)
 NB=$(printf '%s\n' "$MAGES" | grep -c . || true)
 if [ "$NB" -ne 1 ]; then
   echo "ERREUR : $NB dossier(s) du magicien trouvé(s) sous $RACINE :"; printf '%s\n' "$MAGES"
-  echo "Relancez en ajoutant à la fin de la commande : $DEPOT /chemin/parent/du/site"
+  echo "Relancez en ajoutant le dossier parent du site à la fin : sh -s \"JETON\" /chemin"
   exit 1
 fi
 MAGE="$MAGES"
-CIBLE="$MAGE/logicien"
-echo "Site du magicien : $MAGE"
-echo "Dossier du logicien : $CIBLE"
+echo "Site : $MAGE"
 
-# 2. Jeton GitHub : celui donné, sinon celui de la mise à jour automatique du mage
-if [ -z "$JETON" ]; then JETON=$(grep '^MAJ_JETON=' "$MAGE/.env" 2>/dev/null | cut -d= -f2- || true); fi
-if [ -z "$JETON" ]; then echo "ERREUR : aucun jeton GitHub (ni donné, ni dans $MAGE/.env)."; exit 1; fi
-command -v tar >/dev/null 2>&1 || { echo "ERREUR : la commande tar est absente du serveur."; exit 1; }
+telecharger() {  # $1 dépôt, $2 dossier cible
+  T="$2/.archive.tar.gz"
+  curl -fsSL "$ARCHIVES/$1/archive/refs/heads/main.tar.gz" -o "$T" || {
+    rm -f "$T"; echo "ERREUR : téléchargement de $1 impossible (dépôt encore privé ?)"; exit 1; }
+  tar -xzf "$T" -C "$2" --strip-components=1
+  rm -f "$T"
+}
 
-# 3. Fichiers du logicien (archive de la branche main) ; .env, pylib, journaux et etat.json conservés
-mkdir -p "$CIBLE"
-ARCHIVE="$CIBLE/.archive.tar.gz"
-curl -fsSL -H "Authorization: Bearer $JETON" "$API/repos/$DEPOT/tarball/main" -o "$ARCHIVE" || {
-  rm -f "$ARCHIVE"; echo "ERREUR : téléchargement refusé. Le jeton GitHub du mage n'a sans doute pas accès au dépôt $DEPOT :"
-  echo "ajoutez ce dépôt au jeton sur GitHub, ou relancez avec J=un_jeton_qui_y_a_accès."; exit 1; }
-tar -xzf "$ARCHIVE" -C "$CIBLE" --strip-components=1
-rm -f "$ARCHIVE"
-for f in bot.py analyse.py lanceur.js procedes.json requirements.txt; do
-  [ -f "$CIBLE/$f" ] || { echo "ERREUR : $f manquant après téléchargement."; exit 1; }
+regler_env() {  # $1 fichier .env, $2 dépôt ; remplace MAJ_DEPOT, conserve le reste
+  touch "$1"
+  grep -v '^MAJ_DEPOT=' "$1" > "$1.nouveau" || true
+  printf 'MAJ_DEPOT=%s\n' "$2" >> "$1.nouveau"
+  mv "$1.nouveau" "$1"
+  chmod 600 "$1"
+}
+
+# 1. Magicien fougueux
+SAUVE="$MAGE/sauvegarde-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$SAUVE"
+for f in bot.py lanceur.js mots_cles.json quiz.json personnages.md requirements.txt; do
+  [ -f "$MAGE/$f" ] && cp "$MAGE/$f" "$SAUVE/"
 done
-echo "Fichiers du logicien : installés."
+telecharger "$DEPOT_MAGE" "$MAGE"
+grep -q "demarrerCompagnon" "$MAGE/lanceur.js" || { echo "ERREUR : lanceur du mage incomplet après téléchargement."; exit 1; }
+regler_env "$MAGE/.env" "$DEPOT_MAGE"
+grep -q '^DISCORD_TOKEN=.' "$MAGE/.env" && echo "Magicien : mis à jour (anciens fichiers dans $(basename "$SAUVE")), jeton conservé." \
+  || echo "ATTENTION : le .env du magicien n'a pas de DISCORD_TOKEN."
 
-# 4. .env du logicien
+# 2. Logicien
+CIBLE="$MAGE/logicien"
+mkdir -p "$CIBLE"
+telecharger "$DEPOT_LOGICIEN" "$CIBLE"
+for f in bot.py analyse.py lanceur.js procedes.json requirements.txt; do
+  [ -f "$CIBLE/$f" ] || { echo "ERREUR : logicien/$f manquant après téléchargement."; exit 1; }
+done
 touch "$CIBLE/.env"
-grep -v -e '^MAJ_' -e '^GUILDE_ID=' "$CIBLE/.env" > "$CIBLE/.env.nouveau" || true
 if [ -n "$DISCORD" ]; then
-  grep -v '^DISCORD_TOKEN=' "$CIBLE/.env.nouveau" > "$CIBLE/.env.tmp" || true; mv "$CIBLE/.env.tmp" "$CIBLE/.env.nouveau"
-  printf 'DISCORD_TOKEN=%s\n' "$DISCORD" >> "$CIBLE/.env.nouveau"
+  grep -v '^DISCORD_TOKEN=' "$CIBLE/.env" > "$CIBLE/.env.tmp" || true
+  printf 'DISCORD_TOKEN=%s\n' "$DISCORD" >> "$CIBLE/.env.tmp"
+  mv "$CIBLE/.env.tmp" "$CIBLE/.env"
 fi
-printf 'GUILDE_ID=771360301815693352\nMAJ_DEPOT=%s\nMAJ_JETON=%s\n' "$DEPOT" "$JETON" >> "$CIBLE/.env.nouveau"
-if [ -n "$MAJ_API" ]; then printf 'MAJ_API=%s\n' "$MAJ_API" >> "$CIBLE/.env.nouveau"; fi
-mv "$CIBLE/.env.nouveau" "$CIBLE/.env"
-chmod 600 "$CIBLE/.env"
-grep -q '^DISCORD_TOKEN=.' "$CIBLE/.env" && echo "Jeton Discord du logicien : présent." || echo "ATTENTION : jeton Discord du logicien absent (relancez avec D=...)."
+grep -q '^GUILDE_ID=' "$CIBLE/.env" || printf 'GUILDE_ID=771360301815693352\n' >> "$CIBLE/.env"
+regler_env "$CIBLE/.env" "$DEPOT_LOGICIEN"
+grep -q '^DISCORD_TOKEN=.' "$CIBLE/.env" && echo "Logicien : installé, jeton présent." \
+  || echo "ATTENTION : le logicien n'a pas de jeton Discord (relancez la commande avec le jeton)."
 
-# 5. Lanceur du mage : doit savoir démarrer les compagnons
-if grep -q "demarrerCompagnon" "$MAGE/lanceur.js"; then
-  echo "Lanceur du magicien : déjà à jour."
-else
-  curl -fsS -H "Authorization: Bearer $JETON" -H "Accept: application/vnd.github.raw" \
-    "$API/repos/$DEPOT_MAGE/contents/lanceur.js" -o "$MAGE/lanceur.js.nouveau" || { rm -f "$MAGE/lanceur.js.nouveau"; echo "ERREUR : lanceur du mage non téléchargé."; exit 1; }
-  grep -q "demarrerCompagnon" "$MAGE/lanceur.js.nouveau" || { rm -f "$MAGE/lanceur.js.nouveau"; echo "ERREUR : le lanceur du mage sur GitHub ne gère pas encore les compagnons."; exit 1; }
-  cp "$MAGE/lanceur.js" "$MAGE/lanceur.js.ancien"
-  mv "$MAGE/lanceur.js.nouveau" "$MAGE/lanceur.js"
-  echo "Lanceur du magicien : mis à jour (l'ancien est gardé sous lanceur.js.ancien)."
-fi
-echo "Installation terminée. Dans le Manager Infomaniak, cliquez sur Run (ou redémarrez le site) :"
-echo "le magicien redémarre, puis démarre le logicien (une à deux minutes la première fois)."
+echo "Installation terminée. Dans le Manager Infomaniak : Arrêter, puis Redémarrer le site Node.js."
+echo "Au redémarrage : le magicien démarre, puis le logicien (une à deux minutes la première fois)."

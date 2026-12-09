@@ -1,6 +1,6 @@
 Hébergement du logicien sur Infomaniak : DANS le site Node.js du magicien fougueux (l'hébergement n'accepte
 qu'un site Node.js). Le logicien occupe le sous-dossier « logicien » du site ; il reste indépendant du mage.
-- Installation : une ligne dans la Console SSH du site (voir l'en-tête de installer.sh), puis Run.
+- Installation : une ligne dans la Console SSH du site (voir l'en-tête de installer.sh), puis Arrêter et Redémarrer.
   installer.sh télécharge le logicien dans <site>/logicien, écrit son .env et, si besoin, met à jour le
   lanceur du mage pour qu'il sache démarrer les « compagnons ».
 - Démarrage : le lanceur du mage (node lanceur.js) démarre son bot, puis lance logicien/lanceur.js à part
