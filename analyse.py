@@ -362,8 +362,14 @@ def analyser_a_cote(question: str, reponse: str, auteur_q: str = "?", auteur_r: 
     if "directe" in r.indices:
         constats.append(f"La réponse commence par une prise de position directe (« {r.indices['directe']} »).")
 
-    tete = "**Réponse à côté ?** Indices relevés par motifs, à discuter, pas un verdict."
+    tete = ("**Réponse à côté ?** " + ("Quelqu'un a posé la question suivante ; quelqu'un d'autre y a répondu."
+                                        if q.question else "Quelqu'un a écrit ceci ; quelqu'un d'autre y a répondu.")
+            + " Indices relevés par motifs, à discuter, pas un verdict.")
     corps = [tete, citer("Question" if q.question else "Message", auteur_q, question), citer("Réponse", auteur_r, reponse)]
+    actes_r = [n for n in ("norme", "fait", "cause", "definition") if n in r.indices] + (["cas"] if "anecdote" in r.indices else [])
+    decalage = [c for c in codes if c not in ("aucun_terme", "contre_question")]
+    corps.append(f"Transcription : Q = `{aq or '?'}`, R = `{' ∧ '.join(actes_r) or '?'}` ⇒ "
+                 + ("`Q ≠ R`" if decalage else "`Q ≟ R`") + ".")
     if not codes:
         corps.append("• Aucun décalage repéré par les motifs (acte demandé, niveau de généralité, déplacement). Cela ne garantit pas que la réponse soit pertinente.")
     corps += [f"• {c}" for c in constats]
@@ -433,6 +439,16 @@ def analyser_tendance(enonce: str, objection: str | None, auteur_e: str = "?", a
     else:
         corps.append(citer("Objection", auteur_o, objection))
     codes = [f"nature={nature or 'aucune'}", "cas=sans_objection" if seul else f"cas={'oui' if cas else 'non'}"]
+    v0 = proportion(enonce)
+    forme = {"statistique": f"Fréq(P) = {_fmt(v0)} %" if v0 is not None and v0 < 100 else "Fréq(P) élevée",
+             "universel": "∀x P(x)", "generique": "Gén x P(x)"}.get(nature)
+    if forme:
+        ligne = f"Transcription : énoncé `{forme}`"
+        if not seul and cas:
+            ligne += " ; objection `∃x ¬P(x)` ⇒ " + ("`¬∀x P(x)` : réfutation, si le cas est avéré." if nature == "universel"
+                                                    else "compatible avec l'énoncé : pas de réfutation." if nature == "statistique"
+                                                    else "tout dépend de la lecture : tous, ou la plupart ?")
+        corps.append(ligne + ("" if ligne.endswith(".") or ligne.endswith("?") else "."))
 
     if nature == "statistique":
         v = proportion(enonce)
@@ -519,6 +535,7 @@ def analyser_sujet(sujet: str, recents: list[str], origine: str, cible: str | No
         corps.append(f"Sur les {len(retenus)} derniers messages, {sur} ({part} %) reprennent au moins un terme de la question de départ.")
         if nouveaux:
             corps.append(f"Termes nouveaux les plus fréquents : {', '.join(nouveaux)}.")
+        corps.append(f"Transcription : `part(Q₀) = {part} %`.")
         if part < 40:
             corps.append("Le fil semble s'être éloigné de la question de départ. Y revenir, ou ouvrir un fil distinct pour le sujet secondaire ?")
             codes.append("derive=oui")
@@ -571,11 +588,13 @@ def analyser_analogie(texte: str, auteur: str = "?") -> tuple[str, str]:
         codes.append("analogie")
         seg = _segments_analogie(texte)
         corps.append(f"**Analogie** repérée (« {p.indices['analogie']} »)." + (f" Ce qu'on compare : « {extrait(seg[0], 90)} » ; ce à quoi on le compare : « {extrait(seg[1], 90)} »." if seg else ""))
+        corps.append("Transcription : `A ≈ B, C(B) ⊢ C(A)`, valide seulement si A et B se ressemblent sur ce qui fonde C.")
         corps.append("1. Les deux cas se ressemblent-ils sur le point précis dont dépend la conclusion ?\n2. Quelle différence entre eux pourrait inverser la conclusion ?\n3. Existe-t-il un autre cas, tout aussi semblable, qui mènerait à la conclusion opposée ?")
     if "dichotomie" in p.indices:
         codes.append("dichotomie")
         opts = _options_dichotomie(texte)
         corps.append(f"**Alternative** repérée (« {extrait(p.indices['dichotomie'], 60)} »)." + (f" Options posées : « {extrait(opts[0], 70)} » / « {extrait(opts[1], 70)} »." if opts else ""))
+        corps.append("Transcription : `A ∨ B, ¬A ⊢ B`, valide seulement si `A ∨ B` épuise les possibilités.")
         corps.append("1. Les options énumérées sont-elles les seules possibles ? En existe-t-il une troisième ?\n2. Sont-elles vraiment incompatibles, ou peut-on tenir les deux ?\n3. S'agit-il d'une question de degré présentée comme un choix binaire ?")
     if not codes:
         codes.append("rien")
@@ -634,6 +653,7 @@ def analyser_procede(catalogue: list[dict], texte: str | None, auteur: str = "?"
         if i:
             trouves.append((s, i))
     if not trouves:
+        corps.append("Rien à signaler sur ce point. (Le café, lui, reste exécrable.)")
         corps.append("Je ne repère aucun marqueur du catalogue dans ce message. Pour appliquer un procédé précis, répondez au message avec `!procede <nom>`.")
         corps.append("Procédés connus : " + ", ".join(f"`{x['id']}`" for x in catalogue) + ".")
         return borner("\n".join(corps)), "procede:rien"

@@ -46,8 +46,9 @@ AUCUNE_MENTION = discord.AllowedMentions.none()
 log = logging.getLogger("logicien")
 
 AIDE = (
-    "**Le logicien** : un outil d'éducation populaire à l'argumentation. Il n'intervient que si on le sollicite, "
-    "relève des indices dans le texte et pose des questions ; il ne juge pas les personnes et peut se tromper.\n"
+    "**Le logicien** : un outil d'éducation populaire à l'argumentation. Il parle lentement, n'intervient que si on le "
+    "sollicite et commence toujours par transcrire le problème en symboles. Il relève des indices et pose des questions ; "
+    "il ne juge pas les personnes et peut se tromper.\n"
     "**Clic droit sur un message** (appui long sur mobile) › *Applications* :\n"
     "• *Réponse à côté* : sur la réponse ; le logicien la confronte à la question.\n"
     "• *Contre-exemple ou tendance* : sur l'objection ; il distingue proportion, généralité et « tous ».\n"
@@ -57,7 +58,8 @@ AIDE = (
     "**En texte**, en répondant au message visé : `!acote`, `!tendance`, `!sujet`, `!analogie`, `!procede [nom]`. "
     "`!procedes` donne la liste ; `!sujet <question>` fixe le sujet du salon (12 h) ou du fil.\n"
     "**Votre avis** : 👍 juste · 👎 à côté · 🤔 discutable sous chaque analyse, ou `!erreur <commentaire>` en réponse à l'analyse. "
-    "Ces retours servent à corriger le logicien."
+    "Ces retours servent à corriger le logicien.\n"
+    "-# *Die Welt ist vernünftig.* (« Le monde est rationnel. » K. Gödel, d'après H. Wang, *A Logical Journey*, 1996, p. 316)"
 )
 
 COMMANDES_TEXTE = {
