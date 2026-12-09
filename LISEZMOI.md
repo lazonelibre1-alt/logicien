@@ -44,7 +44,7 @@ Limites :
 - `bot.py` : le client Discord (commandes, journal, réactions).
 - `analyse.py` : le moteur, sans dépendance.
 - `procedes.json` : le catalogue des procédés.
-- `lanceur.js` et `installer.sh` : l'hébergement Infomaniak (voir `INFOMANIAK.txt`).
+- `lanceur.js` et `installer.sh` : l'hébergement Infomaniak, dans un sous-dossier du site du mage (voir `INFOMANIAK.txt`).
 - `tests/` : le banc d'essai et le corpus.
 - Dépendances exactes : `discord.py==2.6.4` et `python-dotenv==1.0.1`, avec Python 3.9 ou plus récent. Tests faits sous Python 3.11 et 3.13.
 

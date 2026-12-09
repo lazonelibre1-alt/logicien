@@ -106,7 +106,7 @@ async function boucleMaj() {
 }
 
 function noter(texte) {
-  const ligne = `${new Date().toISOString()} : ${texte}\n`;
+  const ligne = `${new Date().toISOString()} : [logicien] ${texte}\n`;
   process.stdout.write(ligne);
   try { fs.mkdirSync(path.dirname(JOURNAL), { recursive: true }); fs.appendFileSync(JOURNAL, ligne); } catch (_) {}
 }
