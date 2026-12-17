@@ -1,7 +1,9 @@
 """Le logicien : bot Discord de vérification rhétorique pour La Zone Libre (éducation populaire).
 
-Principes (validés le 8 décembre 2026) :
-- il n'intervient que sur demande (commande contextuelle ou « !commande ») ;
+Principes (validés le 8 décembre 2026, complétés le 17 décembre 2026) :
+- il intervient sur demande (commande contextuelle, « !commande », interpellation « Logicien, … ») et, de lui-même,
+  quand un membre écrit un mot code (« homme de paille », « hors sujet »…, voir declencheurs.json), dans des
+  limites strictes (délai par salon, plafonds horaires et quotidiens, silence s'il ne relève rien, pause par salon) ;
 - il relève des indices par règles et motifs (analyse.py) et pose des questions critiques ;
   il ne rend pas de verdict sur les sophismes informels et n'utilise aucun modèle de langage ;
 - chaque intervention est journalisée ; les réactions 👍 👎 🤔 et « !erreur » nourrissent le corpus
@@ -28,8 +30,9 @@ import discord
 from discord import app_commands
 
 import analyse as A
+import declencheurs as DCL
 
-VERSION = "1.0"
+VERSION = "1.1"
 DOSSIER = Path(__file__).resolve().parent
 DOSSIER_JOURNAUX = DOSSIER / "journaux"
 FICHIER_ETAT = DOSSIER / "etat.json"
@@ -46,9 +49,11 @@ AUCUNE_MENTION = discord.AllowedMentions.none()
 log = logging.getLogger("logicien")
 
 AIDE = (
-    "**Le logicien** : un outil d'éducation populaire à l'argumentation. Il parle lentement, n'intervient que si on le "
-    "sollicite et commence toujours par transcrire le problème en symboles. Il relève des indices et pose des questions ; "
-    "il ne juge pas les personnes et peut se tromper.\n"
+    "**Le logicien** : un outil d'éducation populaire à l'argumentation. Il parle lentement et commence toujours par "
+    "transcrire le problème en symboles. Il relève des indices et pose des questions ; il ne juge pas les personnes et peut se tromper.\n"
+    "**De lui-même**, quand un membre écrit un mot code en réponse à un message (« homme de paille », « hors sujet », "
+    "« réponds à la question »…) : il examine le message visé. `!logicien mots` donne la liste et les limites. "
+    "On peut aussi l'interpeller : « Logicien, … » en réponse à un message.\n"
     "**Clic droit sur un message** (appui long sur mobile) › *Applications* :\n"
     "• *Réponse à côté* : sur la réponse ; le logicien la confronte à la question.\n"
     "• *Contre-exemple ou tendance* : sur l'objection ; il distingue proportion, généralité et « tous ».\n"
@@ -57,6 +62,8 @@ AIDE = (
     "• *Procédé rhétorique* : cherche les procédés du catalogue (autorité, homme de paille, pente glissante…).\n"
     "**En texte**, en répondant au message visé : `!acote`, `!tendance`, `!sujet`, `!analogie`, `!procede [nom]`. "
     "`!procedes` donne la liste ; `!sujet <question>` fixe le sujet du salon (12 h) ou du fil.\n"
+    "**Modérateurs** : `!logicien pause [heures]` le fait taire de lui-même dans le salon (24 h par défaut, `toujours` sans limite), "
+    "`!logicien reprise` le rétablit.\n"
     "**Votre avis** : 👍 juste · 👎 à côté · 🤔 discutable sous chaque analyse, ou `!erreur <commentaire>` en réponse à l'analyse. "
     "Ces retours servent à corriger le logicien.\n"
     "-# *Die Welt ist vernünftig.* (« Le monde est rationnel. » K. Gödel, d'après H. Wang, *A Logical Journey*, 1996, p. 316)"
@@ -106,22 +113,25 @@ class Journal:
 
 
 class Etat:
-    """Sujets fixés par !sujet, conservés entre deux redémarrages (etat.json)."""
+    """Sujets fixés par !sujet et pauses des interventions spontanées, conservés entre deux redémarrages (etat.json)."""
 
     def __init__(self, chemin: Path):
         self.chemin = chemin
         self.sujets: dict[str, dict] = {}
+        self.pauses: dict[str, float] = {}       # salon -> fin de la pause (horodatage Unix), 0 : sans limite
         try:
-            self.sujets = json.loads(chemin.read_text(encoding="utf-8")).get("sujets", {})
+            donnees = json.loads(chemin.read_text(encoding="utf-8"))
+            self.sujets = donnees.get("sujets", {})
+            self.pauses = {str(k): float(v) for k, v in donnees.get("pauses", {}).items()}
         except FileNotFoundError:
             pass
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, AttributeError, TypeError) as exc:
             log.warning("etat.json illisible (%s) : on repart de zéro", exc)
 
     def sauver(self) -> None:
         tmp = self.chemin.with_suffix(".tmp")
         try:
-            tmp.write_text(json.dumps({"sujets": self.sujets}, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmp.write_text(json.dumps({"sujets": self.sujets, "pauses": self.pauses}, ensure_ascii=False, indent=1), encoding="utf-8")
             os.replace(tmp, self.chemin)
         except OSError as exc:
             log.error("etat.json non écrit : %s", exc)
@@ -137,6 +147,24 @@ class Etat:
             self.sujets.pop(str(salon_id), None)
         else:
             self.sujets[str(salon_id)] = {"texte": texte, "auteur": auteur, "ts": time.time()}
+        self.sauver()
+
+    def en_pause(self, *salons: int | None) -> bool:
+        """Vrai si l'un des salons (le salon, ou le salon parent d'un fil) est en pause."""
+        for salon_id in salons:
+            if salon_id is None:
+                continue
+            fin = self.pauses.get(str(salon_id))
+            if fin is not None and (fin == 0 or fin > time.time()):
+                return True
+        return False
+
+    def pause(self, salon_id: int, heures: float | None) -> None:
+        """heures None : sans limite ; 0 ou moins : reprise."""
+        if heures is not None and heures <= 0:
+            self.pauses.pop(str(salon_id), None)
+        else:
+            self.pauses[str(salon_id)] = 0 if heures is None else time.time() + heures * 3600
         self.sauver()
 
 
@@ -158,6 +186,65 @@ class Limiteur:
         self.dernier[membre_id] = t
         self.heure.append(t)
         return None
+
+
+class Garde:
+    """Limites des interventions spontanées (mots codes) : délai par salon, délai par membre déclencheur,
+    plafonds par heure et par jour sur tout le serveur, un seul examen par message visé.
+    La place est réservée avant toute lecture sur Discord (deux mots codes simultanés ne donnent qu'une
+    intervention) et rendue si l'analyse ne relève rien."""
+
+    def __init__(self, limites: dict):
+        self.limites = limites
+        self.salons: dict[int, float] = {}
+        self.membres: dict[int, float] = {}
+        self.cibles: dict[int, float] = {}
+        self.publications: collections.deque = collections.deque()
+
+    def _purger(self, t: float) -> None:
+        while self.publications and t - self.publications[0] > 86400:
+            self.publications.popleft()
+        if len(self.cibles) > 5000:
+            self.cibles = {k: v for k, v in self.cibles.items() if t - v < 86400}
+
+    def reserver(self, salon_id: int, membre_id: int) -> tuple | str:
+        """Jeton de réservation, ou motif du refus (texte)."""
+        t, L = time.monotonic(), self.limites
+        self._purger(t)
+        if sum(1 for x in self.publications if t - x <= 3600) >= L["par_heure"]:
+            return "plafond horaire atteint"
+        if len(self.publications) >= L["par_jour"]:
+            return "plafond quotidien atteint"
+        reste = L["delai_salon_secondes"] - (t - self.salons.get(salon_id, -1e9))
+        if reste > 0:
+            return f"délai du salon ({int(reste) + 1} s restantes)"
+        reste = L["delai_membre_secondes"] - (t - self.membres.get(membre_id, -1e9))
+        if reste > 0:
+            return f"délai du membre déclencheur ({int(reste) + 1} s restantes)"
+        jeton = (salon_id, self.salons.get(salon_id), membre_id, self.membres.get(membre_id), t)
+        self.salons[salon_id] = self.membres[membre_id] = t
+        self.publications.append(t)
+        return jeton
+
+    def deja_vue(self, cible_id: int) -> bool:
+        return cible_id in self.cibles
+
+    def marquer(self, cible_id: int) -> None:
+        self.cibles[cible_id] = time.monotonic()
+
+    def annuler(self, jeton: tuple) -> None:
+        """Rend la place réservée (rien n'a été publié)."""
+        salon_id, avant_salon, membre_id, avant_membre, t = jeton
+        for registre, cle, avant in ((self.salons, salon_id, avant_salon), (self.membres, membre_id, avant_membre)):
+            if registre.get(cle) == t:
+                if avant is None:
+                    registre.pop(cle, None)
+                else:
+                    registre[cle] = avant
+        try:
+            self.publications.remove(t)
+        except ValueError:
+            pass
 
 
 # ---------------------------------------------------------------------------------------------
@@ -249,6 +336,15 @@ class Logicien:
         self.journal = Journal(DOSSIER_JOURNAUX)
         self.etat = Etat(FICHIER_ETAT)
         self.limiteur = Limiteur()
+        try:
+            self.config = DCL.charger()
+            manquants = DCL.verifier_procedes(self.config, self.catalogue)
+            if manquants:
+                raise ValueError("procédés absents de procedes.json : " + ", ".join(manquants))
+        except (OSError, ValueError, KeyError, re.error) as exc:  # les commandes restent disponibles
+            log.error("declencheurs.json inutilisable (%s) : interventions spontanées désactivées", exc)
+            self.config = None
+        self.garde = Garde(self.config.limites if self.config else dict(DCL.LIMITES_PAR_DEFAUT))
 
     async def analyser(self, commande: str, cible: discord.Message, argument: str = "") -> tuple[str, str, discord.Message | None]:
         if commande == "acote":
@@ -325,7 +421,14 @@ class Logicien:
             return
         argument = m.group(2).strip()
         if commande == "aide":
-            await self.repondre(message, AIDE)
+            sous = A.normaliser(argument).split()
+            if sous and sous[0] in ("pause", "reprise", "reprendre"):
+                await self.regler_pause(message, sous)
+            elif sous and sous[0] in ("mots", "mots-codes", "declencheurs"):
+                await self.repondre(message, DCL.liste_mots(self.config) if self.config else
+                                    "Les interventions spontanées sont désactivées (fichier declencheurs.json illisible).")
+            else:
+                await self.repondre(message, AIDE)
             return
         if commande == "procedes":
             await self.repondre(message, A.liste_procedes(self.catalogue))
@@ -355,6 +458,149 @@ class Logicien:
             texte, code, source = "Analyse impossible : erreur interne, notée dans le journal.", f"{commande}:erreur", None
         rep = await self.repondre(message, texte)
         self.noter(commande, "texte", cible, source, code, rep.id if rep else "", message.author.id)
+
+    async def regler_pause(self, message: discord.Message, sous: list[str]) -> None:
+        """!logicien pause [heures|toujours] et !logicien reprise : modérateurs seulement, salon ou fil courant."""
+        perms = message.channel.permissions_for(message.author) if isinstance(message.author, discord.Member) else None
+        if not (perms and (perms.manage_messages or perms.manage_threads)):
+            await self.repondre(message, "Seuls les modérateurs peuvent mettre le logicien en pause.")
+            return
+        if sous[0] != "pause":
+            self.etat.pause(message.channel.id, 0)
+            await self.repondre(message, "Le logicien reprend ses interventions spontanées dans ce salon.")
+            log.info("reprise dans %s par %s", message.channel.id, message.author.id)
+            return
+        brut = sous[1].replace(",", ".") if len(sous) > 1 else "24"
+        if brut in ("toujours", "illimite", "definitif", "definitivement"):
+            heures = None
+        else:
+            try:
+                heures = float(re.sub(r"h$", "", brut))
+            except ValueError:
+                await self.repondre(message, "Usage : `!logicien pause [heures]` (24 par défaut) ou `!logicien pause toujours`.")
+                return
+            if not 0 < heures <= 24 * 365:
+                await self.repondre(message, "Durée hors limites : de quelques minutes à 8 760 heures, ou `toujours`.")
+                return
+        self.etat.pause(message.channel.id, heures)
+        duree = "sans limite de durée" if heures is None else f"pour {A._fmt(heures)} h"
+        await self.repondre(message, f"Le logicien n'interviendra plus de lui-même dans ce salon {duree}. "
+                                     "Il répond toujours aux demandes (commandes, interpellations). `!logicien reprise` pour le rétablir.")
+        log.info("pause dans %s par %s (%s)", message.channel.id, message.author.id, duree)
+
+    # ---- voie 3 : interventions spontanées (mots codes) et interpellations ----------------------
+    async def cible_spontanee(self, message: discord.Message, nominal: bool) -> discord.Message | None:
+        """Message visé : celui auquel le membre répond ; à défaut, pour un message court, le précédent d'un autre membre."""
+        L = self.config.limites
+        cible = await message_reference(message)
+        if cible is None:
+            if not nominal and len(message.content) > L["sans_reponse_longueur_max_declencheur"]:
+                return None
+            cible = await precedent(message, lambda m: True, L["messages_remontes"])
+            if cible is not None and not nominal and \
+                    (message.created_at - cible.created_at).total_seconds() > L["sans_reponse_delai_max_secondes"]:
+                return None
+        if cible is None or cible.author.bot or not cible.content or cible.content.lstrip().startswith("!"):
+            return None
+        if not nominal:
+            if cible.author.id == message.author.id or len(cible.content) < L["longueur_min_cible"]:
+                return None
+            if (message.created_at - cible.created_at).total_seconds() > L["anciennete_max_cible_minutes"] * 60:
+                return None
+        return cible
+
+    async def analyser_detection(self, det: DCL.Detection, cible: discord.Message):
+        """Essaie les analyses du mot code dans l'ordre ; rend (texte, code, source, analyse) ou None (se taire)."""
+        premier = None
+        for etape in det.analyses:
+            sorte, _, nom_procede = etape.partition(":")
+            if sorte == "procede":
+                origine = await message_reference(cible) if nom_procede == "homme-de-paille" else None
+                if origine is not None and (origine.author.bot or not origine.content):
+                    origine = None
+                texte, code = A.analyser_procede(self.catalogue, cible.content, nom(cible), nom_procede or None,
+                                                 (nom(origine), origine.content) if origine else None)
+                source = origine
+            elif sorte == "tendance" and "anecdote" not in A.profiler(cible.content).indices \
+                    and A.nature_enonce(A.profiler(cible.content), cible.content):
+                texte, code = A.analyser_tendance(cible.content, None, nom(cible))  # le message visé est la généralité
+                source = None
+            else:
+                texte, code, source = await self.analyser(sorte, cible)
+            if premier is None:
+                premier = (texte, code, source, sorte)
+            if not DCL.est_vide(code, bool(source is not None and A.est_question(source.content))):
+                return texte, code, source, sorte
+        if det.si_rien == "preciser":
+            texte, code = DCL.demande_de_precision(det, nom(cible), self.catalogue)
+            return texte, code, None, "precision"
+        if det.si_rien == "repondre":
+            return premier
+        return None
+
+    async def spontane(self, message: discord.Message) -> None:
+        cfg = self.config
+        if cfg is None or self.client.user is None:
+            return
+        mention = re.search(rf"<@!?{self.client.user.id}>", message.content) is not None
+        det = DCL.detecter(cfg, message.content, mention)
+        if det is None:
+            return
+        salon = message.channel
+        parent_id = getattr(salon, "parent_id", None)
+        if not det.nominal:
+            if not cfg.actif:
+                return
+            if salon.id in cfg.salons_exclus or parent_id in cfg.salons_exclus:
+                log.info("mot code %s dans un salon exclu (%s) : silence", det.id, salon.id)
+                return
+            if self.etat.en_pause(salon.id, parent_id):
+                log.info("mot code %s dans un salon en pause (%s) : silence", det.id, salon.id)
+                return
+            jeton = self.garde.reserver(salon.id, message.author.id)
+            if isinstance(jeton, str):
+                log.info("mot code %s dans %s : silence (%s)", det.id, salon.id, jeton)
+                return
+        else:
+            refus = self.limiteur.refus(message.author.id)
+            if refus:
+                log.info("interpellation de %s refusée : %s", message.author.id, refus)
+                return
+            jeton = None
+        publie = False
+        try:
+            cible = await self.cible_spontanee(message, det.nominal)
+            if cible is None:
+                log.info("mot code %s (message %s) : aucun message visé recevable, silence", det.id, message.id)
+                if det.nominal:
+                    resolu = message.reference.resolved if message.reference else None
+                    if isinstance(resolu, discord.Message) and resolu.author.bot:
+                        aide = ("Le logicien n'examine pas les messages des bots. Pour contester une de ses analyses : "
+                                "👎 sous l'analyse, ou `!erreur <commentaire>` en réponse à celle-ci.")
+                    else:
+                        aide = "Répondez (fonction *Répondre*) au message à examiner en m'interpellant."
+                    publie = await self.repondre(message, aide) is not None
+                return
+            if not det.nominal and self.garde.deja_vue(cible.id):
+                log.info("mot code %s : message %s déjà examiné, silence", det.id, cible.id)
+                return
+            try:
+                resultat = await self.analyser_detection(det, cible)
+            except Exception:  # noqa: BLE001 : journalisé, sans arrêter le bot ni publier
+                log.exception("intervention spontanée %s en échec", det.id)
+                return
+            if resultat is None:
+                log.info("mot code %s sur %s : rien de relevé, silence", det.id, cible.id)
+                return
+            texte, code, source, sorte = resultat
+            rep = await self.repondre(message, DCL.entete(det, nom(cible)) + "\n" + texte)
+            publie = True  # même refusée par Discord (droits), la place reste prise : pas de nouvel essai en boucle
+            self.garde.marquer(cible.id)
+            self.noter(sorte, ("appel:" if det.nominal else "spontane:") + det.id, cible, source, code,
+                       rep.id if rep else "", message.author.id)
+        finally:
+            if jeton is not None and not publie:
+                self.garde.annuler(jeton)
 
     async def fixer_sujet(self, message: discord.Message, argument: str) -> None:
         if not peut_fixer_sujet(message.author, message.channel):
@@ -456,10 +702,13 @@ def creer_client(guilde_id: int | None = GUILDE_PAR_DEFAUT) -> discord.Client:
 
     @client.event
     async def on_message(message: discord.Message) -> None:
-        if message.author.bot or message.guild is None or not message.content.startswith("!"):
+        if message.author.bot or message.guild is None or not message.content:
             return
         try:
-            await logicien.par_texte(message)
+            if message.content.startswith("!"):
+                await logicien.par_texte(message)
+            else:
+                await logicien.spontane(message)
         except Exception:  # noqa: BLE001
             log.exception("traitement de « %s » en échec", A.extrait(message.content, 60))
 
@@ -483,7 +732,7 @@ def configurer_journaux() -> None:
 
 
 def essai(args: list[str]) -> int:
-    """Analyse hors ligne, sans Discord : python bot.py --essai <acote|tendance|analogie|procede|sujet> texte [texte2]"""
+    """Analyse hors ligne, sans Discord : python bot.py --essai <acote|tendance|analogie|procede|sujet|mot> texte [texte2]"""
     if not args:
         print(essai.__doc__)
         return 2
@@ -498,6 +747,10 @@ def essai(args: list[str]) -> int:
         print(A.analyser_procede(A.charger_catalogue(), textes[0], "A", textes[1] if len(textes) == 2 else None)[0])
     elif quoi == "sujet" and len(textes) >= 2:
         print(A.analyser_sujet(textes[0], textes[1:], "essai")[0])
+    elif quoi == "mot" and len(textes) == 1:
+        det = DCL.detecter(DCL.charger(), textes[0])
+        print(f"mot code : {det.id} (« {det.indice} ») → analyses {', '.join(det.analyses)}, si rien : {det.si_rien}"
+              + (" ; interpellation" if det.nominal else "") if det else "aucun mot code : le logicien se tait")
     else:
         print(essai.__doc__)
         return 2
@@ -517,9 +770,16 @@ def main() -> int:
         pass
     if "--verifier" in sys.argv:
         cat = A.charger_catalogue()
-        print(f"Le logicien {VERSION} : {len(cat)} procédés au catalogue, discord.py {discord.__version__}, "
+        try:
+            cfg = DCL.charger()
+            manquants = DCL.verifier_procedes(cfg, cat)
+            etat_mots = (f"{len(cfg.declencheurs)} mots codes ({'actifs' if cfg.actif else 'désactivés'})"
+                         + (f", PROCÉDÉS INCONNUS : {', '.join(manquants)}" if manquants else ""))
+        except (OSError, ValueError, KeyError, re.error) as exc:
+            etat_mots, manquants = f"declencheurs.json ILLISIBLE ({exc})", ["?"]
+        print(f"Le logicien {VERSION} : {len(cat)} procédés au catalogue, {etat_mots}, discord.py {discord.__version__}, "
               f"jeton {'présent' if os.environ.get('DISCORD_TOKEN') else 'ABSENT'}.")
-        return 0
+        return 1 if manquants else 0
     configurer_journaux()
     jeton = os.environ.get("DISCORD_TOKEN", "").strip()
     if not jeton:

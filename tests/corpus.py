@@ -11,14 +11,23 @@ from pathlib import Path
 DOSSIER = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(DOSSIER))
 import analyse as A  # noqa: E402
+import declencheurs as D  # noqa: E402
 
 CAT = A.charger_catalogue(DOSSIER / "procedes.json")
+CFG = D.charger(DOSSIER / "declencheurs.json")
+
+
+def mot_code(texte: str) -> tuple[str, str]:
+    det = D.detecter(CFG, texte)
+    return "", (det.id + (",nominal" if det.nominal else "")) if det else "aucun"
+
 FONCTIONS = {
     "acote": lambda t: A.analyser_a_cote(t[0], t[1], "A", "B"),
     "tendance": lambda t: A.analyser_tendance(t[0], t[1] if len(t) > 1 else None, "A", "B"),
     "analogie": lambda t: A.analyser_analogie(t[0], "A"),
     "procede": lambda t: A.analyser_procede(CAT, t[0], "A"),
     "sujet": lambda t: A.analyser_sujet(t[0], t[1:], "essai"),
+    "declencheurs": lambda t: mot_code(t[0]),
 }
 
 

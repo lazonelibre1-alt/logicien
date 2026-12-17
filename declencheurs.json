@@ -1,0 +1,161 @@
+{
+  "_lisezmoi": "Mots codes du logicien. « exclusions » : expressions cherchées dans les 60 caractères qui précèdent le mot code (question sur le terme, aveu) ; « exclusions_apres » : dans les 30 qui le suivent ; « negation_avant » : négation juste avant le mot code. Dans ces trois cas le mot code est ignoré. Quand un membre écrit l'un de ces mots codes dans un débat (« homme de paille », « hors sujet »…), le logicien examine de lui-même le message visé : celui auquel le membre répond, sinon le message précédent d'un autre membre. Les motifs sont des expressions régulières sur le texte en minuscules SANS accents, apostrophes droites. L'ordre de la liste fixe la priorité : le premier déclencheur reconnu l'emporte. « analyses » : suite d'analyses essayées dans l'ordre (procede, analogie, tendance, acote, sujet) ; la première qui relève quelque chose est publiée. « si_rien » : taire (rien n'est publié) ou preciser (le logicien demande quel procédé est visé). Le bot relit ce fichier à chaque démarrage.",
+  "actif": true,
+  "limites": {
+    "delai_salon_secondes": 600,
+    "delai_membre_secondes": 300,
+    "par_heure": 6,
+    "par_jour": 30,
+    "longueur_min_cible": 25,
+    "longueur_max_declencheur": 800,
+    "anciennete_max_cible_minutes": 180,
+    "messages_remontes": 10,
+    "sans_reponse_longueur_max_declencheur": 150,
+    "sans_reponse_delai_max_secondes": 300
+  },
+  "salons_exclus": {
+    "771360301815693355": "règlement",
+    "771366158075035658": "informations_serveur",
+    "771366603711053866": "📔arrivées-départs",
+    "930160412001972275": "🃏humour",
+    "1065352474594115584": "📕sanctions",
+    "1133072268042448918": "🤝requêtes",
+    "1133320704243281922": "🤝partenariats",
+    "1197628248637587476": "🤝réseaux",
+    "1574898206922252318": "🏅faits_marquants"
+  },
+  "appel_nominal": [
+    "^(?:(?:eh|he|hey|dis|o|cher|monsieur|mr|m\\.)\\s+)?(?:le\\s+)?logicien\\s*(?:[,:!?.]|$)"
+  ],
+  "negation_avant": "(?:\\bpas|\\bplus|\\bjamais|\\baucune?|\\bsans|\\bnullement|\\bguere)(?:\\s+(?:du|de|des|d'|la|le|l'|un|une|en|vraiment|du tout|forcement|vraiment un))*\\s*(?:d')?$",
+  "exclusions": [
+    "\\ben quoi\\b",
+    "\\bc'est quoi\\b",
+    "\\bqu'est[- ]ce (que|qu')",
+    "\\bdefinition\\b",
+    "\\bveut dire\\b",
+    "\\bsignifie\\b",
+    "\\b(desole|pardon|excuse[sz]?[- ]moi) pour\\b",
+    "\\bje sais (bien )?que (c'est|ca fait|ca releve|ca ressemble)\\b",
+    "\\bje (te |vous )?(le )?concede\\b",
+    "\\b(je|j') ?(fais|faisais|ai fait|commets|reconnais)\\b"
+  ],
+  "exclusions_apres": [
+    "^\\W*(ca |cela )?(veut dire|signifie|designe)\\b",
+    "^\\W*(c'est quoi|qu'est[- ]ce que c'est|kesako)\\s*(\\?|$)"
+  ],
+  "declencheurs": [
+    {
+      "id": "homme-de-paille",
+      "libelle": "homme de paille",
+      "motifs": ["\\bhommes? de paille\\b", "\\bepouvantails?\\b", "\\bstraw ?man\\b"],
+      "analyses": ["procede:homme-de-paille"]
+    },
+    {
+      "id": "ad-hominem",
+      "libelle": "ad hominem, attaque personnelle",
+      "motifs": ["\\bad hominem\\b", "\\bad personam\\b", "\\battaques? (personnelles?|contre la personne)\\b"],
+      "analyses": ["procede:ad-hominem"]
+    },
+    {
+      "id": "tu-quoque",
+      "libelle": "tu quoque",
+      "motifs": ["\\btu quoque\\b"],
+      "analyses": ["procede:tu-quoque"]
+    },
+    {
+      "id": "detournement",
+      "libelle": "whataboutisme",
+      "motifs": ["\\bwhat ?about\\w*", "\\bwhataboutis\\w*"],
+      "analyses": ["procede:detournement"]
+    },
+    {
+      "id": "pente-glissante",
+      "libelle": "pente glissante",
+      "motifs": ["\\bpente glissante\\b", "\\bslippery slope\\b"],
+      "analyses": ["procede:pente-glissante"]
+    },
+    {
+      "id": "autorite",
+      "libelle": "argument d'autorité",
+      "motifs": ["\\b(argument|appel|arguments) (d'|a l')autorite\\b", "\\bad verecundiam\\b"],
+      "analyses": ["procede:autorite"]
+    },
+    {
+      "id": "popularite",
+      "libelle": "ad populum",
+      "motifs": ["\\bad populum\\b", "\\b(argument|appel) (de|a la) (popularite|majorite)\\b"],
+      "analyses": ["procede:popularite"]
+    },
+    {
+      "id": "proces-d-intention",
+      "libelle": "procès d'intention",
+      "motifs": ["\\bproces d'intentions?\\b"],
+      "analyses": ["procede:proces-d-intention"]
+    },
+    {
+      "id": "post-hoc",
+      "libelle": "corrélation n'est pas causalité, post hoc",
+      "motifs": ["\\bcorrelation (n'est pas|n'implique pas|ne vaut pas|ne veut pas dire|et) (la )?causalite\\b", "\\bpost hoc\\b", "\\bcum hoc\\b"],
+      "analyses": ["procede:post-hoc"]
+    },
+    {
+      "id": "petition-de-principe",
+      "libelle": "pétition de principe, raisonnement circulaire",
+      "motifs": ["\\bpetitions? de principe\\b", "\\braisonnements? circulaires?\\b"],
+      "analyses": ["procede:petition-de-principe"]
+    },
+    {
+      "id": "ignorance",
+      "libelle": "ad ignorantiam, charge de la preuve",
+      "motifs": ["\\bad ignorantiam\\b", "\\brenvers\\w* (de )?la charge de la preuve\\b"],
+      "analyses": ["procede:ignorance"]
+    },
+    {
+      "id": "dichotomie",
+      "libelle": "faux dilemme, fausse dichotomie",
+      "motifs": ["\\b(fausses?|faux) (dichotomies?|dilemmes?|alternatives?)\\b", "\\bdichotomi(e|que)s?\\b"],
+      "analyses": ["analogie"]
+    },
+    {
+      "id": "analogie",
+      "libelle": "fausse analogie, comparaison n'est pas raison",
+      "motifs": ["\\b(fausses?|mauvaises?) (analogies?|comparaisons?)\\b", "\\bcomparaison n'est pas raison\\b",
+                 "\\b(comparaison|analogie)s? (absurdes?|foireuses?|bidons?|douteuses?|fallacieuses?|bancales?)\\b",
+                 "\\bon ne peut pas comparer\\b"],
+      "analyses": ["analogie"]
+    },
+    {
+      "id": "generalisation",
+      "libelle": "généralisation hâtive, tu généralises, cas isolé",
+      "motifs": ["\\bgeneralisations? (hatives?|abusives?|excessives?)\\b", "\\b(tu|vous) generalis(es|ez)\\b",
+                 "\\b(il )?(ne )?faut pas generaliser\\b", "\\b(faire|fais|faites|c'est) une generalite\\b",
+                 "\\b(ce n'est|c'est|c est) pas une generalite\\b", "\\bcas isoles?\\b", "\\bl'exception qui confirme\\b"],
+      "analyses": ["tendance", "procede:generalisation"]
+    },
+    {
+      "id": "a-cote",
+      "libelle": "réponds à la question, tu esquives, à côté de la plaque",
+      "motifs": ["\\brepond\\w* a cote\\b", "\\ba cote de la plaque\\b",
+                 "\\b(reponds?|repondez|repond) (donc |enfin |simplement |juste |d'abord )?a (la|ma|cette) question\\b",
+                 "\\b(tu|vous) (esquives?|esquivez|eludes?|eludez|bottes? en touche|bottez en touche)\\b",
+                 "\\b(c'est|ce n'est|c est) pas (la|ma) question\\b", "\\b(c'est|ce n'est|c est) pas ce que (j'ai|je t'ai|je vous ai) demande\\b"],
+      "analyses": ["acote"]
+    },
+    {
+      "id": "hors-sujet",
+      "libelle": "hors sujet, c'est pas le sujet",
+      "motifs": ["\\bhors[- ]?sujet\\b", "\\b(c'est|ce n'est|c est) pas le (sujet|debat)\\b", "\\bon (derive|s'eloigne|s'egare)\\b",
+                 "\\b(revenons|revenir|reviens|revenez) (a nos moutons|au sujet)\\b",
+                 "\\b(tu|vous) (changes?|changez|detournes?|detournez|devies?|deviez) (de |le )?sujet\\b"],
+      "analyses": ["sujet", "acote"]
+    },
+    {
+      "id": "sophisme",
+      "libelle": "sophisme, paralogisme",
+      "motifs": ["\\bsophism\\w*", "\\bparalogism\\w*", "\\bfallacy\\b", "\\bsophistique\\b"],
+      "analyses": ["procede", "analogie", "tendance"],
+      "si_rien": "preciser"
+    }
+  ]
+}
