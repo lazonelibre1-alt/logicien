@@ -633,10 +633,15 @@ def _fiche(s: dict, indice: str | None = None) -> str:
     return "\n".join(lignes)
 
 
-def analyser_procede(catalogue: list[dict], texte: str | None, auteur: str = "?", nom: str | None = None) -> tuple[str, str]:
+def analyser_procede(catalogue: list[dict], texte: str | None, auteur: str = "?", nom: str | None = None,
+                     origine: tuple[str, str] | None = None) -> tuple[str, str]:
+    """origine : (auteur, texte) du propos auquel le message répond, cité avant lui (homme de paille :
+    confronter la reformulation au propos d'origine)."""
     corps = ["**Procédé rhétorique ?** Questions critiques, à discuter, pas un verdict."]
+    if origine and origine[1]:
+        corps.append(citer("Propos d'origine", origine[0], origine[1], 250))
     if texte:
-        corps.append(citer("Message", auteur, texte, 300))
+        corps.append(citer("Réplique" if origine and origine[1] else "Message", auteur, texte, 300))
     if nom:
         s = trouver_procede(catalogue, nom)
         if not s:

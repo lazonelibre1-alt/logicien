@@ -1,0 +1,45 @@
+{"id": "D01", "textes": ["Bel homme de paille."], "attendu": ["homme-de-paille"], "origine": "archive LZL ou synthétique"}
+{"id": "D02", "textes": ["Ha non monsieur, c'est pas un homme de paille, c'est factuel, on est dans le top des pays taxeurs."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D03", "textes": ["Pas d'homme de paille stp, je n'ai pas parlé de ça"], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D04", "textes": ["En quoi ma phrase est un sophisme ? Tu considères l'écologie et l'hédonisme comme s'opposant ?"], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D05", "textes": ["T'es dans le sophisme, tu t’en rends pas compte."], "attendu": ["sophisme"], "origine": "archive LZL ou synthétique"}
+{"id": "D06", "textes": ["C'est un sophisme, un homme de paille même."], "attendu": ["homme-de-paille"], "origine": "archive LZL ou synthétique"}
+{"id": "D07", "textes": ["Il ne faut pas généraliser."], "attendu": ["generalisation"], "origine": "archive LZL ou synthétique"}
+{"id": "D08", "textes": ["Ce n'est pas une généralité, c'est un cas isolé."], "attendu": ["generalisation"], "origine": "archive LZL ou synthétique"}
+{"id": "D09", "textes": ["Le viol malheureusement, encore aujourd'hui n'est pas un cas isolé"], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D10", "textes": ["Réponds à la question."], "attendu": ["a-cote"], "origine": "archive LZL ou synthétique"}
+{"id": "D11", "textes": ["Tu esquives encore une fois."], "attendu": ["a-cote"], "origine": "archive LZL ou synthétique"}
+{"id": "D12", "textes": ["C'est hors sujet."], "attendu": ["hors-sujet"], "origine": "archive LZL ou synthétique"}
+{"id": "D13", "textes": ["Je change de sujet car j'ai remonté un peu le fil de la conv"], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D14", "textes": ["Oui donc voilà, whataboutisme de bas étage"], "attendu": ["detournement"], "origine": "archive LZL ou synthétique"}
+{"id": "D15", "textes": ["Il ne faut pas confondre corrélation et causalité, mais corrélation n'est pas causalité."], "attendu": ["post-hoc"], "origine": "archive LZL ou synthétique"}
+{"id": "D16", "textes": ["Argument de la pente glissante, on adore."], "attendu": ["pente-glissante"], "origine": "archive LZL ou synthétique"}
+{"id": "D17", "textes": ["Faux dilemme."], "attendu": ["dichotomie"], "origine": "archive LZL ou synthétique"}
+{"id": "D18", "textes": ["Comparaison n'est pas raison, je n'ai ni parlé d'Asie ni pensé à l'Asie"], "attendu": ["analogie"], "origine": "archive LZL ou synthétique"}
+{"id": "D19", "textes": ["Désolé pour l'argument d'autorité mais tous les pontes de la sécurité en IA ont admis que cet incident représentait un tournant."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D20", "textes": ["!procede autorite"], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D21", "textes": ["Logicien, c'est un sophisme ?"], "attendu": ["sophisme,nominal"], "origine": "archive LZL ou synthétique"}
+{"id": "D22", "textes": ["Logicien, qu'en penses-tu ?"], "attendu": ["appel,nominal"], "origine": "archive LZL ou synthétique"}
+{"id": "D23", "textes": ["énorme Tarski le logicien"], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D24", "textes": ["Maintenant appelez un logicien, maître Trichelin si vous le souhaitez, pour m'apporter la contradiction."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D25", "textes": ["C'est quoi un sophisme ?"], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D26", "textes": ["Bon je sais que ça fait argument d’autorité un peu pourri, mais faudra que t’acceptes que le coût marginal est nul."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D27", "textes": ["Sophisme. blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla blabla "], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D28", "textes": ["Procès d'intention là, on se calme."], "attendu": ["proces-d-intention"], "origine": "archive LZL ou synthétique"}
+{"id": "D29", "textes": ["Ad hominem."], "attendu": ["ad-hominem"], "origine": "archive LZL ou synthétique"}
+{"id": "D30", "textes": ["c'est pas la question, tu sembles surtout prouver autre chose"], "attendu": ["a-cote"], "origine": "archive LZL ou synthétique"}
+{"id": "D31", "textes": ["Aucun sophisme là-dedans."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D32", "textes": ["Les sophistes grecs enseignaient la rhétorique."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D33", "textes": ["Tu généralises à partir d'un seul cas."], "attendu": ["generalisation"], "origine": "archive LZL ou synthétique"}
+{"id": "D34", "textes": ["Ce n'est pas du whataboutisme, c'est une comparaison légitime."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D35", "textes": ["Hé logicien, regarde ça"], "attendu": ["appel,nominal"], "origine": "archive LZL ou synthétique"}
+{"id": "D36", "textes": ["Je reconnais que c'était une généralisation abusive."], "attendu": ["aucun"], "origine": "archive LZL ou synthétique"}
+{"id": "D37", "textes": ["Vous faites un faux dilemme : criminaliser ou tout accepter."], "attendu": ["dichotomie"], "origine": "archive LZL ou synthétique"}
+{"id": "D38", "textes": ["C'est une pétition de principe, rien de plus"], "attendu": ["petition-de-principe"], "origine": "archive LZL ou synthétique"}
+{"id": "D39", "textes": ["Réponds à la question : c'est quoi ton argument au juste ?"], "attendu": ["a-cote"], "origine": "synthétique"}
+{"id": "D40", "textes": ["Le logicien Frege a montré que l'arithmétique se fonde sur la logique."], "attendu": ["aucun"], "origine": "synthétique"}
+{"id": "D41", "textes": ["Ad hominem, ça veut dire quoi au juste ?"], "attendu": ["aucun"], "origine": "synthétique"}
+{"id": "D42", "textes": ["Qu'est-ce qu'un homme de paille ?"], "attendu": ["aucun"], "origine": "synthétique"}
+{"id": "D43", "textes": ["Logicien ?"], "attendu": ["appel,nominal"], "origine": "synthétique"}
+{"id": "D44", "textes": ["Logicien, c'est quoi ce sophisme ?"], "attendu": ["sophisme,nominal"], "origine": "synthétique"}
+{"id": "D45", "textes": ["Homme de paille, c'est quoi ?"], "attendu": ["aucun"], "origine": "synthétique"}
