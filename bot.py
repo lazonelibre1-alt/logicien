@@ -32,7 +32,7 @@ from discord import app_commands
 import analyse as A
 import declencheurs as DCL
 
-VERSION = "1.1"
+VERSION = "1.2"
 DOSSIER = Path(__file__).resolve().parent
 DOSSIER_JOURNAUX = DOSSIER / "journaux"
 FICHIER_ETAT = DOSSIER / "etat.json"
@@ -45,6 +45,8 @@ HISTORIQUE_SUJET = 40                        # messages relus pour mesurer la d�
 RECHERCHE_AMONT = 25                         # messages relus pour retrouver la question ou l'énoncé
 EMOJIS_RETOUR = {"👍": "juste", "👎": "a_cote", "🤔": "discutable"}
 AUCUNE_MENTION = discord.AllowedMentions.none()
+# !logicien dire : membres autorisés en plus des modérateurs (ids séparés par des virgules ; défaut : David LZL)
+AUTEURS_DIRE = {int(x) for x in re.findall(r"\d{15,}", os.environ.get("LOGICIEN_DIRE", "270153313704476673"))}
 
 log = logging.getLogger("logicien")
 
@@ -422,7 +424,9 @@ class Logicien:
         argument = m.group(2).strip()
         if commande == "aide":
             sous = A.normaliser(argument).split()
-            if sous and sous[0] in ("pause", "reprise", "reprendre"):
+            if sous and sous[0] == "dire":
+                await self.dire(message, re.sub(r"^\S+\s*", "", argument, count=1))
+            elif sous and sous[0] in ("pause", "reprise", "reprendre"):
                 await self.regler_pause(message, sous)
             elif sous and sous[0] in ("mots", "mots-codes", "declencheurs"):
                 await self.repondre(message, DCL.liste_mots(self.config) if self.config else
@@ -458,6 +462,38 @@ class Logicien:
             texte, code, source = "Analyse impossible : erreur interne, notée dans le journal.", f"{commande}:erreur", None
         rep = await self.repondre(message, texte)
         self.noter(commande, "texte", cible, source, code, rep.id if rep else "", message.author.id)
+
+    async def dire(self, message: discord.Message, texte: str) -> None:
+        """!logicien dire <texte> : publie le texte tel quel (en réponse au message cité, s'il y en a un), puis efface la commande."""
+        perms = message.channel.permissions_for(message.author) if isinstance(message.author, discord.Member) else None
+        if message.author.id not in AUTEURS_DIRE and not (perms and perms.manage_messages):
+            await self.repondre(message, "Seuls les modérateurs peuvent faire parler le logicien.")
+            return
+        texte = texte.strip()
+        if not texte:
+            await self.repondre(message, "Usage : `!logicien dire <texte>`, en réponse (fonction *Répondre*) au message visé ou seul.")
+            return
+        texte = A.borner(texte)
+        cible = await message_reference(message)
+        envoye = None
+        try:
+            if cible is not None:
+                try:
+                    envoye = await cible.reply(texte, mention_author=False, allowed_mentions=AUCUNE_MENTION)
+                except discord.Forbidden:
+                    raise
+                except discord.HTTPException as exc:
+                    log.info("dire : réponse citée refusée (%s), envoi simple", exc)
+            if envoye is None:
+                envoye = await message.channel.send(texte, allowed_mentions=AUCUNE_MENTION)
+        except discord.HTTPException as exc:
+            log.warning("dire : envoi impossible dans %s : %s", message.channel.id, exc)
+            return
+        log.info("dire : %s publié dans %s par %s", envoye.id, message.channel.id, message.author.id)
+        try:
+            await message.delete()
+        except discord.HTTPException as exc:
+            log.info("dire : commande non effacée (%s) : droit « Gérer les messages » absent ?", exc)
 
     async def regler_pause(self, message: discord.Message, sous: list[str]) -> None:
         """!logicien pause [heures|toujours] et !logicien reprise : modérateurs seulement, salon ou fil courant."""

@@ -87,6 +87,13 @@ class FauxHTTP:
         self.refus_historique = set()
         self.commandes = None
         self.refus_commandes = False
+        self.suppressions, self.refus_suppression = [], False
+
+    async def delete_message(self, channel_id, message_id, *, reason=None):
+        inspect.signature(self.vrai.delete_message).bind(channel_id, message_id, reason=reason)
+        if self.refus_suppression:
+            raise discord.Forbidden(Reponse(403), {"code": 50013, "message": "Missing Permissions"})
+        self.suppressions.append((int(channel_id), int(message_id)))
 
     async def send_message(self, channel_id, *, params):
         inspect.signature(self.vrai.send_message).bind(channel_id, params=params)
@@ -183,7 +190,7 @@ def construire():
             "emojis": [], "stickers": [], "threads": [fil], "voice_states": [], "presences": []}
     st._add_guild_from_data(data)
     faux = FauxHTTP(client.http)
-    for n in ("send_message", "get_message", "logs_from", "bulk_upsert_guild_commands"):
+    for n in ("send_message", "get_message", "logs_from", "bulk_upsert_guild_commands", "delete_message"):
         setattr(client.http, n, getattr(faux, n))
     return client, st, faux
 
@@ -544,6 +551,33 @@ async def main():
     LOGS.clear(); c.logicien.garde.membres.clear()
     await c.on_message(discord.Message(state=st, channel=st._get_guild(GUILD).get_channel(SALON), data=recent))
     verifie(not [e for e in f.envois if e[0] == SALON] and any("aucun message visé" in l for l in LOGS), "message visé vieux de plus de 3 h : silence")
+
+    print("== 15 bis. !logicien dire : texte publié tel quel, commande effacée")
+    c, st, f = construire()
+    luc = poser(f, FIL, AUTRE, "from Claude, parce que flemme")
+    dire = "!logicien dire  LUC JE SUIS AUSSI TON PERE, nous sommes un couple woke avec le mage\n\nLe mensonge ici n'est pas possible !!!!! <@1002> @everyone"
+    attendu = "LUC JE SUIS AUSSI TON PERE, nous sommes un couple woke avec le mage\n\nLe mensonge ici n'est pas possible !!!!! <@1002> @everyone"
+    bot.AUTEURS_DIRE = {DAVID}
+    cmd = await ecrire(c, st, f, FIL, DAVID, dire, ref=luc["id"], resolu=luc)
+    p_ = dernier(f)
+    verifie(len(f.envois) == 1 and p_["content"] == attendu, "dire : texte recopié à l'identique (casse, sauts de ligne, ponctuation)")
+    verifie(str(p_.get("message_reference", {}).get("message_id")) == luc["id"], "dire : en réponse au message cité")
+    verifie(p_.get("allowed_mentions") == {"parse": [], "replied_user": False}, "dire : aucune mention ni notification")
+    verifie(f.suppressions == [(FIL, cmd.id)], "dire : commande effacée")
+    await ecrire(c, st, f, SALON, AUTRE, "!logicien dire coucou")
+    verifie("Seuls les modérateurs" in dernier(f)["content"] and "coucou" not in dernier(f)["content"] and len(f.suppressions) == 1, "dire : refusé à un membre ordinaire")
+    await ecrire(c, st, f, SALON, TIERS, "!Logicien Dire Bonjour à tous.")
+    verifie(dernier(f)["content"] == "Bonjour à tous." and "message_reference" not in dernier(f), "dire : modérateur, sans citation : message simple")
+    await ecrire(c, st, f, SALON, TIERS, "!logicien dire   ")
+    verifie("Usage" in dernier(f)["content"], "dire : texte vide : mode d'emploi")
+    f.refus_suppression = True
+    n = len(f.envois)
+    await ecrire(c, st, f, SALON, DAVID, "!logicien dire Essai.")
+    verifie(len(f.envois) == n + 1 and any("non effacée" in l for l in LOGS), "dire : effacement refusé : publié quand même, journalisé")
+    f.refus_envoi[MUET] = (403, 50013, None)
+    n = len(f.envois)
+    await ecrire(c, st, f, MUET, DAVID, "!logicien dire Essai.")
+    verifie(len(f.envois) == n and any("envoi impossible" in l for l in LOGS), "dire : écriture interdite : journalisé, rien d'autre")
 
     print("== 16. Interpellation : « Logicien, … » et mention")
     c, st, f = construire()
